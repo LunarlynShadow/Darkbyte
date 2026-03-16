@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DarkByte — Topluluk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-void: #020408;
+    --bg-deep: #050a10;
+    --bg-card: #070d16;
+    --bg-card2: #0a1220;
+    --accent-cyan: #00d4ff;
+    --accent-blue: #0066ff;
+    --accent-purple: #7b2fff;
+    --accent-red: #ff2244;
+    --accent-green: #00ff88;
+    --text-primary: #e8f4ff;
+    --text-secondary: #7a9bb5;
+    --text-dim: #3a5570;
+    --border-glow: rgba(0, 212, 255, 0.2);
+    --border-subtle: rgba(0, 212, 255, 0.08);
+    --glow-cyan: 0 0 20px rgba(0,212,255,0.4), 0 0 60px rgba(0,212,255,0.15);
+    --glow-blue: 0 0 20px rgba(0,102,255,0.4), 0 0 60px rgba(0,102,255,0.15);
+    --glow-purple: 0 0 20px rgba(123,47,255,0.4), 0 0 60px rgba(123,47,255,0.1);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-void);
+    color: var(--text-primary);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ─── CUSTOM CURSOR ─── */
+  #cursor {
+    position: fixed; width: 12px; height: 12px;
+    background: var(--accent-cyan);
+    border-radius: 50%; pointer-events: none;
+    z-index: 99999; transform: translate(-50%,-50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+    mix-blend-mode: screen;
+    box-shadow: 0 0 15px var(--accent-cyan), 0 0 30px rgba(0,212,255,0.5);
+  }
+  #cursor-ring {
+    position: fixed; width: 36px; height: 36px;
+    border: 1px solid rgba(0,212,255,0.5);
+    border-radius: 50%; pointer-events: none;
+    z-index: 99998; transform: translate(-50%,-50%);
+    transition: transform 0.15s ease, width 0.3s, height 0.3s, border-color 0.3s;
+  }
+  body:hover #cursor-ring { border-color: rgba(0,212,255,0.8); }
+
+  /* ─── CANVAS PARTICLES ─── */
+  #particle-canvas {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0; pointer-events: none;
+  }
+
+  /* ─── SCANLINE OVERLAY ─── */
+  .scanlines {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 1; pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent, transparent 2px,
+      rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px
+    );
+    animation: scanMove 8s linear infinite;
+  }
+  @keyframes scanMove {
+    0% { background-position: 0 0; }
+    100% { background-position: 0 100vh; }
+  }
+
+  /* ─── GRID BG ─── */
+  .grid-bg {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridDrift 20s ease-in-out infinite alternate;
+  }
+  @keyframes gridDrift {
+    0% { transform: translate(0,0); }
+    100% { transform: translate(-30px,-30px); }
+  }
+
+  /* ─── MAIN WRAPPER ─── */
+  .main-wrap { position: relative; z-index: 2; }
+
+  /* ─── NAVBAR ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 0 40px;
+    height: 72px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(2,4,8,0.7);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border-subtle);
+    transition: all 0.3s;
+  }
+  nav.scrolled {
+    background: rgba(2,4,8,0.95);
+    border-bottom-color: var(--border-glow);
+    box-shadow: 0 0 40px rgba(0,212,255,0.05);
+  }
+  .nav-logo {
+    display: flex; align-items: center; gap: 12px;
+    text-decoration: none;
+  }
+  .nav-logo img {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    filter: drop-shadow(0 0 10px rgba(0,212,255,0.5));
+    animation: logoPulse 3s ease-in-out infinite;
+  }
+  @keyframes logoPulse {
+    0%, 100% { filter: drop-shadow(0 0 8px rgba(0,212,255,0.4)); }
+    50% { filter: drop-shadow(0 0 20px rgba(0,212,255,0.8)) drop-shadow(0 0 40px rgba(0,102,255,0.3)); }
+  }
+  .nav-logo-text {
+    font-family: 'Orbitron', monospace;
+    font-size: 18px; font-weight: 700;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .nav-links { display: flex; align-items: center; gap: 8px; }
+  .nav-link {
+    padding: 8px 18px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600; font-size: 14px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border-radius: 6px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .nav-link::before {
+    content: ''; position: absolute;
+    bottom: 0; left: 50%; right: 50%;
+    height: 1px; background: var(--accent-cyan);
+    transition: left 0.3s, right 0.3s;
+  }
+  .nav-link:hover { color: var(--accent-cyan); }
+  .nav-link:hover::before { left: 16px; right: 16px; }
+  .nav-cta {
+    padding: 10px 24px;
+    background: transparent;
+    border: 1px solid var(--accent-cyan);
+    color: var(--accent-cyan);
+    font-family: 'Orbitron', monospace;
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: all 0.3s;
+    position: relative; overflow: hidden;
+    margin-left: 10px;
+  }
+  .nav-cta::before {
+    content: ''; position: absolute;
+    inset: 0; background: var(--accent-cyan);
+    transform: translateX(-101%);
+    transition: transform 0.3s ease;
+  }
+  .nav-cta span { position: relative; z-index: 1; }
+  .nav-cta:hover::before { transform: translateX(0); }
+  .nav-cta:hover { color: var(--bg-void); box-shadow: var(--glow-cyan); }
+
+  /* ─── HERO SECTION ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 100px 40px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    animation: orbFloat 8s ease-in-out infinite;
+  }
+  .hero-orb-1 {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,212,255,0.12) 0%, transparent 70%);
+    top: -100px; left: -100px;
+    animation-delay: 0s;
+  }
+  .hero-orb-2 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(123,47,255,0.1) 0%, transparent 70%);
+    bottom: -50px; right: -100px;
+    animation-delay: -4s;
+  }
+  .hero-orb-3 {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(0,102,255,0.08) 0%, transparent 70%);
+    top: 50%; left: 50%; transform: translate(-50%,-50%);
+    animation-delay: -2s;
+  }
+  @keyframes orbFloat {
+    0%, 100% { transform: translate(0,0) scale(1); }
+    33% { transform: translate(30px,-20px) scale(1.05); }
+    66% { transform: translate(-20px,30px) scale(0.95); }
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 20px;
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius: 100px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--accent-cyan);
+    letter-spacing: 2px;
+    margin-bottom: 32px;
+    animation: badgeFade 0.8s ease-out forwards;
+    opacity: 0; transform: translateY(20px);
+    background: rgba(0,212,255,0.05);
+  }
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent-cyan);
+    border-radius: 50%;
+    animation: blinkDot 1.5s ease-in-out infinite;
+    box-shadow: 0 0 8px var(--accent-cyan);
+  }
+  @keyframes blinkDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+  @keyframes badgeFade {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(52px, 8vw, 110px);
+    font-weight: 900;
+    line-height: 1.0;
+    letter-spacing: -2px;
+    margin-bottom: 8px;
+    animation: titleFade 0.8s ease-out 0.2s forwards;
+    opacity: 0; transform: translateY(30px);
+  }
+  .hero-title-dark {
+    display: block;
+    background: linear-gradient(135deg, #ffffff 0%, var(--accent-cyan) 50%, var(--accent-blue) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 30px rgba(0,212,255,0.3));
+  }
+  .hero-title-byte {
+    display: block;
+    background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-purple) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 30px rgba(123,47,255,0.3));
+  }
+  @keyframes titleFade {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero-sub {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(16px, 2.5vw, 22px);
+    font-weight: 400;
+    color: var(--text-secondary);
+    max-width: 600px;
+    margin: 24px auto 48px;
+    letter-spacing: 0.5px;
+    animation: subFade 0.8s ease-out 0.4s forwards;
+    opacity: 0; transform: translateY(20px);
+  }
+  @keyframes subFade {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero-buttons {
+    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+    animation: btnFade 0.8s ease-out 0.6s forwards;
+    opacity: 0; transform: translateY(20px);
+  }
+  @keyframes btnFade {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 16px 40px;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+    color: var(--bg-void);
+    font-family: 'Orbitron', monospace;
+    font-size: 13px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.3s;
+    position: relative; overflow: hidden;
+    box-shadow: var(--glow-cyan);
+  }
+  .btn-primary::before {
+    content: ''; position: absolute;
+    top: 0; left: -100%;
+    width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.6s;
+  }
+  .btn-primary:hover::before { left: 150%; }
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 40px rgba(0,212,255,0.6), 0 0 80px rgba(0,102,255,0.3);
+  }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 16px 40px;
+    background: transparent;
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--text-primary);
+    font-family: 'Orbitron', monospace;
+    font-size: 13px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.3s;
+    backdrop-filter: blur(10px);
+  }
+  .btn-secondary:hover {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    transform: translateY(-3px);
+    background: rgba(0,212,255,0.05);
+    box-shadow: var(--glow-cyan);
+  }
+
+  /* ─── HERO STATS ─── */
+  .hero-stats {
+    display: flex; gap: 0;
+    justify-content: center;
+    margin-top: 80px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    overflow: hidden;
+    backdrop-filter: blur(20px);
+    background: rgba(5,10,16,0.7);
+    animation: statsFade 0.8s ease-out 0.8s forwards;
+    opacity: 0;
+  }
+  @keyframes statsFade { to { opacity: 1; } }
+  .hero-stat {
+    padding: 28px 48px;
+    text-align: center;
+    position: relative;
+    transition: background 0.3s;
+  }
+  .hero-stat:not(:last-child)::after {
+    content: '';
+    position: absolute; right: 0; top: 20%; bottom: 20%;
+    width: 1px; background: var(--border-subtle);
+  }
+  .hero-stat:hover { background: rgba(0,212,255,0.03); }
+  .stat-num {
+    display: block;
+    font-family: 'Orbitron', monospace;
+    font-size: 36px; font-weight: 900;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1;
+  }
+  .stat-label {
+    display: block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; letter-spacing: 2px;
+    color: var(--text-dim); text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  /* ─── SECTION STYLES ─── */
+  section { padding: 120px 40px; position: relative; }
+  .section-header { text-align: center; margin-bottom: 80px; }
+  .section-tag {
+    display: inline-block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; letter-spacing: 3px;
+    color: var(--accent-cyan); text-transform: uppercase;
+    padding: 6px 16px;
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 100px;
+    margin-bottom: 20px;
+    background: rgba(0,212,255,0.04);
+  }
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-cyan) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 16px;
+  }
+  .section-sub {
+    font-size: 17px; color: var(--text-secondary);
+    max-width: 520px; margin: 0 auto;
+  }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    width: 100%; max-width: 1200px;
+    margin: 0 auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-glow), transparent);
+  }
+
+  /* ─── FEATURES SECTION ─── */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2px;
+    max-width: 1200px; margin: 0 auto;
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--border-subtle);
+  }
+  .feature-card {
+    background: var(--bg-card);
+    padding: 40px;
+    position: relative; overflow: hidden;
+    transition: all 0.4s;
+    cursor: default;
+  }
+  .feature-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+    transform: scaleX(0); transition: transform 0.4s;
+    transform-origin: center;
+  }
+  .feature-card:hover::before { transform: scaleX(1); }
+  .feature-card:hover {
+    background: var(--bg-card2);
+    transform: translateY(-2px);
+  }
+  .feature-card::after {
+    content: ''; position: absolute;
+    top: -50%; left: -50%; width: 200%; height: 200%;
+    background: radial-gradient(circle at center, rgba(0,212,255,0.03) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .feature-card:hover::after { opacity: 1; }
+  .feature-icon {
+    width: 52px; height: 52px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    position: relative; z-index: 1;
+  }
+  .feature-icon.cyan {
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.2);
+    box-shadow: 0 0 20px rgba(0,212,255,0.1);
+  }
+  .feature-icon.blue {
+    background: rgba(0,102,255,0.1);
+    border: 1px solid rgba(0,102,255,0.2);
+    box-shadow: 0 0 20px rgba(0,102,255,0.1);
+  }
+  .feature-icon.purple {
+    background: rgba(123,47,255,0.1);
+    border: 1px solid rgba(123,47,255,0.2);
+    box-shadow: 0 0 20px rgba(123,47,255,0.1);
+  }
+  .feature-icon.red {
+    background: rgba(255,34,68,0.1);
+    border: 1px solid rgba(255,34,68,0.2);
+    box-shadow: 0 0 20px rgba(255,34,68,0.1);
+  }
+  .feature-icon.green {
+    background: rgba(0,255,136,0.1);
+    border: 1px solid rgba(0,255,136,0.2);
+    box-shadow: 0 0 20px rgba(0,255,136,0.1);
+  }
+  .feature-icon.orange {
+    background: rgba(255,140,0,0.1);
+    border: 1px solid rgba(255,140,0,0.2);
+    box-shadow: 0 0 20px rgba(255,140,0,0.1);
+  }
+  .feature-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 16px; font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    color: var(--text-primary);
+    position: relative; z-index: 1;
+  }
+  .feature-text {
+    color: var(--text-secondary);
+    font-size: 15px; line-height: 1.7;
+    position: relative; z-index: 1;
+  }
+
+  /* ─── GLITCH TEXT ─── */
+  .glitch {
+    position: relative;
+    animation: glitchMain 5s infinite;
+  }
+  .glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute; top: 0; left: 0;
+    width: 100%;
+    background: linear-gradient(135deg, #ffffff 0%, var(--accent-cyan) 50%, var(--accent-blue) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .glitch::before {
+    animation: glitch1 5s infinite;
+    clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+  }
+  .glitch::after {
+    animation: glitch2 5s infinite;
+    clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+  }
+  @keyframes glitch1 {
+    0%, 90%, 100% { transform: translate(0); }
+    92% { transform: translate(-3px, 1px); }
+    94% { transform: translate(3px, -1px); }
+    96% { transform: translate(-2px, 2px); }
+  }
+  @keyframes glitch2 {
+    0%, 90%, 100% { transform: translate(0); }
+    91% { transform: translate(3px, -1px); }
+    93% { transform: translate(-3px, 1px); }
+    95% { transform: translate(2px, -2px); }
+  }
+  @keyframes glitchMain {
+    0%, 89%, 100% { filter: none; }
+    90% { filter: hue-rotate(90deg); }
+    92% { filter: hue-rotate(-90deg); }
+    94% { filter: none; }
+  }
+
+  /* ─── ABOUT / BANNER SECTION ─── */
+  .about-section { padding: 0; }
+  .about-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: center;
+    padding: 120px 40px;
+  }
+  .about-visual {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .about-hex {
+    width: 280px; height: 280px;
+    position: relative;
+    animation: hexSpin 20s linear infinite;
+  }
+  @keyframes hexSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .about-hex-ring {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    border: 1px solid transparent;
+  }
+  .about-hex-ring-1 {
+    border-color: rgba(0,212,255,0.3);
+    animation: ringPulse 3s ease-in-out infinite;
+  }
+  .about-hex-ring-2 {
+    inset: 20px;
+    border-color: rgba(0,102,255,0.2);
+    animation: ringPulse 3s ease-in-out 1s infinite;
+  }
+  .about-hex-ring-3 {
+    inset: 40px;
+    border-color: rgba(123,47,255,0.2);
+    animation: ringPulse 3s ease-in-out 2s infinite;
+  }
+  @keyframes ringPulse {
+    0%, 100% { opacity: 0.4; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.02); }
+  }
+  .about-hex-center {
+    position: absolute; inset: 60px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,212,255,0.15) 0%, rgba(0,102,255,0.05) 100%);
+    border: 1px solid rgba(0,212,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    animation: hexSpin 20s linear infinite reverse;
+    font-family: 'Orbitron', monospace;
+    font-size: 14px; font-weight: 700;
+    color: var(--accent-cyan);
+    letter-spacing: 2px;
+  }
+  .about-orbit {
+    position: absolute;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--accent-cyan);
+    box-shadow: 0 0 10px var(--accent-cyan);
+  }
+  .about-orbit-1 {
+    top: -6px; left: 50%;
+    transform: translateX(-50%);
+    animation: orbit1 4s linear infinite;
+    transform-origin: center 146px;
+  }
+  .about-orbit-2 {
+    width: 8px; height: 8px;
+    background: var(--accent-purple);
+    box-shadow: 0 0 10px var(--accent-purple);
+    top: 50%; left: -4px;
+    transform: translateY(-50%);
+    animation: orbit2 6s linear infinite;
+    transform-origin: 146px center;
+  }
+  @keyframes orbit1 {
+    from { transform: rotate(0deg) translateY(-140px); }
+    to { transform: rotate(360deg) translateY(-140px); }
+  }
+  @keyframes orbit2 {
+    from { transform: rotate(90deg) translateX(-140px); }
+    to { transform: rotate(450deg) translateX(-140px); }
+  }
+  .about-content {}
+  .about-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 800; line-height: 1.15;
+    margin-bottom: 24px;
+  }
+  .about-title span {
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .about-text {
+    color: var(--text-secondary); font-size: 16px;
+    line-height: 1.8; margin-bottom: 16px;
+  }
+  .about-list {
+    list-style: none; margin: 32px 0;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .about-list li {
+    display: flex; align-items: center; gap: 12px;
+    color: var(--text-secondary); font-size: 15px;
+  }
+  .about-list li::before {
+    content: '▸';
+    color: var(--accent-cyan); font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  /* ─── ROLES SECTION ─── */
+  .roles-section { background: linear-gradient(180deg, transparent, rgba(0,212,255,0.02), transparent); }
+  .roles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px; max-width: 1100px; margin: 0 auto;
+  }
+  .role-card {
+    padding: 20px 24px;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    display: flex; align-items: center; gap: 14px;
+    transition: all 0.3s;
+    cursor: default;
+  }
+  .role-card:hover {
+    border-color: var(--accent-cyan);
+    background: var(--bg-card2);
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 8px 30px rgba(0,212,255,0.1);
+  }
+  .role-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%; flex-shrink: 0;
+    animation: dotPulse 2s ease-in-out infinite;
+  }
+  @keyframes dotPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+  .role-info {}
+  .role-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 1px; color: var(--text-primary);
+  }
+  .role-perm {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; color: var(--text-dim);
+    margin-top: 2px; letter-spacing: 1px;
+  }
+
+  /* ─── RULES SECTION ─── */
+  .rules-section {}
+  .rules-inner {
+    max-width: 1000px; margin: 0 auto;
+    display: flex; flex-direction: column; gap: 2px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px; overflow: hidden;
+    background: var(--border-subtle);
+  }
+  .rule-item {
+    display: flex; align-items: flex-start; gap: 24px;
+    padding: 28px 36px;
+    background: var(--bg-card);
+    transition: all 0.3s;
+    cursor: default;
+  }
+  .rule-item:hover { background: var(--bg-card2); }
+  .rule-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 28px; font-weight: 900;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(0,212,255,0.3);
+    line-height: 1; flex-shrink: 0;
+    min-width: 48px;
+    transition: all 0.3s;
+  }
+  .rule-item:hover .rule-num { -webkit-text-stroke-color: var(--accent-cyan); }
+  .rule-content {}
+  .rule-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 15px; font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 6px; letter-spacing: 1px;
+  }
+  .rule-desc { color: var(--text-secondary); font-size: 14px; line-height: 1.7; }
+  .rule-badge {
+    margin-left: auto; flex-shrink: 0;
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .badge-warn { background: rgba(255,140,0,0.1); color: #ff8c00; border: 1px solid rgba(255,140,0,0.2); }
+  .badge-ban { background: rgba(255,34,68,0.1); color: var(--accent-red); border: 1px solid rgba(255,34,68,0.2); }
+  .badge-mute { background: rgba(0,212,255,0.1); color: var(--accent-cyan); border: 1px solid rgba(0,212,255,0.2); }
+
+  /* ─── CHANNELS SECTION ─── */
+  .channels-section {}
+  .channels-mock {
+    max-width: 900px; margin: 0 auto;
+    display: grid; grid-template-columns: 220px 1fr;
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px; overflow: hidden;
+    background: #0d1117;
+    min-height: 500px;
+    box-shadow: 0 0 60px rgba(0,212,255,0.05), 0 0 120px rgba(0,102,255,0.03);
+  }
+  .channels-sidebar {
+    background: #090e14;
+    border-right: 1px solid var(--border-subtle);
+    padding: 20px 0;
+  }
+  .server-header-mock {
+    padding: 12px 16px 20px;
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .server-icon-mock {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 11px; font-weight: 900;
+    color: var(--bg-void);
+  }
+  .server-name-mock {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px; font-weight: 700;
+    color: var(--text-primary); letter-spacing: 1px;
+  }
+  .channel-cat {
+    padding: 6px 16px 4px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; letter-spacing: 2px;
+    color: var(--text-dim); text-transform: uppercase;
+    margin-top: 12px;
+  }
+  .channel-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 16px;
+    color: var(--text-secondary);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px; font-weight: 500;
+    border-radius: 0;
+    transition: all 0.2s;
+    cursor: default;
+  }
+  .channel-item:hover { background: rgba(0,212,255,0.05); color: var(--text-primary); }
+  .channel-item.active {
+    background: rgba(0,212,255,0.1);
+    color: var(--accent-cyan);
+    border-left: 2px solid var(--accent-cyan);
+  }
+  .channel-hash { color: var(--text-dim); font-size: 16px; }
+  .channel-dot-online { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-green); box-shadow: 0 0 6px var(--accent-green); margin-left: auto; }
+  .channel-dot-busy { width: 8px; height: 8px; border-radius: 50%; background: #ff8c00; box-shadow: 0 0 6px #ff8c00; margin-left: auto; }
+  .channels-main {
+    display: flex; flex-direction: column;
+  }
+  .chat-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex; align-items: center; gap: 12px;
+    background: #0d1117;
+  }
+  .chat-header-hash { color: var(--text-dim); font-size: 20px; }
+  .chat-header-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px; font-weight: 700;
+    color: var(--text-primary);
+  }
+  .chat-header-desc {
+    font-size: 12px; color: var(--text-dim);
+    border-left: 1px solid var(--border-subtle);
+    padding-left: 12px; margin-left: 4px;
+  }
+  .chat-messages {
+    flex: 1; padding: 24px;
+    display: flex; flex-direction: column; gap: 20px;
+    overflow: hidden;
+  }
+  .chat-msg { display: flex; gap: 14px; align-items: flex-start; }
+  .chat-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 12px; font-weight: 700;
+    color: var(--bg-void);
+    border: 2px solid transparent;
+  }
+  .chat-msg-content {}
+  .chat-msg-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .chat-username {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px; font-weight: 700;
+  }
+  .chat-role-badge {
+    padding: 1px 8px; border-radius: 4px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px; letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .chat-time { font-size: 11px; color: var(--text-dim); font-family: 'Share Tech Mono', monospace; }
+  .chat-text { color: #c9d5e0; font-size: 14px; line-height: 1.6; }
+  .chat-input-bar {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .chat-input-mock {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 12px 20px;
+    color: var(--text-dim);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .typing-indicator {
+    display: flex; gap: 4px; align-items: center;
+  }
+  .typing-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent-cyan);
+    animation: typingBounce 1.2s ease-in-out infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typingBounce {
+    0%, 100% { opacity: 0.3; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(-4px); }
+  }
+
+  /* ─── JOIN SECTION ─── */
+  .join-section {
+    text-align: center;
+    padding: 160px 40px;
+    position: relative; overflow: hidden;
+  }
+  .join-glow {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 800px; height: 400px;
+    background: radial-gradient(ellipse, rgba(0,212,255,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    animation: joinGlow 4s ease-in-out infinite alternate;
+  }
+  @keyframes joinGlow {
+    0% { opacity: 0.5; transform: translate(-50%,-50%) scale(0.9); }
+    100% { opacity: 1; transform: translate(-50%,-50%) scale(1.1); }
+  }
+  .join-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(36px, 6vw, 72px);
+    font-weight: 900; line-height: 1.1;
+    margin-bottom: 24px;
+    position: relative; z-index: 1;
+  }
+  .join-title .line1 {
+    display: block; color: var(--text-primary);
+  }
+  .join-title .line2 {
+    display: block;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue), var(--accent-purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 30px rgba(0,212,255,0.3));
+  }
+  .join-sub {
+    font-size: 18px; color: var(--text-secondary);
+    max-width: 500px; margin: 0 auto 48px;
+    position: relative; z-index: 1;
+  }
+  .join-buttons {
+    display: flex; gap: 16px; justify-content: center;
+    flex-wrap: wrap; position: relative; z-index: 1;
+  }
+  .btn-discord {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 18px 48px;
+    background: linear-gradient(135deg, #5865F2, #7289DA);
+    color: white;
+    font-family: 'Orbitron', monospace;
+    font-size: 14px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 10px;
+    transition: all 0.3s;
+    box-shadow: 0 0 30px rgba(88,101,242,0.4);
+  }
+  .btn-discord:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0 60px rgba(88,101,242,0.6), 0 20px 40px rgba(88,101,242,0.2);
+  }
+  .discord-icon { font-size: 22px; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    padding: 60px 40px 40px;
+    border-top: 1px solid var(--border-subtle);
+    position: relative;
+  }
+  .footer-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px;
+  }
+  .footer-brand {}
+  .footer-logo {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+  }
+  .footer-logo img {
+    width: 36px; height: 36px; border-radius: 8px;
+    filter: drop-shadow(0 0 8px rgba(0,212,255,0.4));
+  }
+  .footer-logo-text {
+    font-family: 'Orbitron', monospace;
+    font-size: 16px; font-weight: 700;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .footer-tagline { color: var(--text-dim); font-size: 13px; line-height: 1.7; max-width: 280px; }
+  .footer-col-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--text-primary); margin-bottom: 16px;
+  }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-links a {
+    color: var(--text-dim); text-decoration: none;
+    font-size: 14px; transition: color 0.2s;
+    font-family: 'Rajdhani', sans-serif; font-weight: 500;
+  }
+  .footer-links a:hover { color: var(--accent-cyan); }
+  .footer-bottom {
+    max-width: 1200px; margin: 48px auto 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-copy {
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; letter-spacing: 1px;
+  }
+  .footer-status {
+    display: flex; align-items: center; gap: 8px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; color: var(--accent-green);
+    letter-spacing: 1px;
+  }
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent-green);
+    box-shadow: 0 0 8px var(--accent-green);
+    animation: statusPulse 2s ease-in-out infinite;
+  }
+  @keyframes statusPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ─── SCROLL REVEAL ─── */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.revealed {
+    opacity: 1; transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+
+  /* ─── PROGRESS BAR ─── */
+  #progress-bar {
+    position: fixed; top: 0; left: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue), var(--accent-purple));
+    z-index: 9999; transition: width 0.1s;
+    box-shadow: 0 0 10px var(--accent-cyan);
+  }
+
+  /* ─── MOBILE ─── */
+  @media (max-width: 768px) {
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+    section { padding: 80px 20px; }
+    .about-inner { grid-template-columns: 1fr; gap: 40px; padding: 80px 20px; }
+    .about-visual { order: -1; }
+    .about-hex { width: 200px; height: 200px; }
+    .footer-inner { grid-template-columns: 1fr 1fr; gap: 40px; }
+    .footer-bottom { flex-direction: column; gap: 12px; }
+    .hero-stat { padding: 20px 24px; }
+    .hero-stats { flex-direction: column; }
+    .channels-mock { grid-template-columns: 1fr; }
+    .channels-sidebar { display: none; }
+  }
+
+  /* ─── COUNTER ANIMATION ─── */
+  .count-up { display: inline-block; }
+
+  /* ─── NEON LINE ─── */
+  .neon-line {
+    width: 80px; height: 2px; margin: 20px auto 0;
+    background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+    animation: neonPulse 2s ease-in-out infinite;
+  }
+  @keyframes neonPulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; box-shadow: 0 0 20px var(--accent-cyan); }
+  }
+
+  /* ─── TYPEWRITER ─── */
+  .typewriter::after {
+    content: '|';
+    animation: blink 0.7s step-end infinite;
+    color: var(--accent-cyan);
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* ─── MEMBER COUNT TICKER ─── */
+  .ticker-wrap {
+    overflow: hidden; padding: 16px 0;
+    border-top: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+    margin: 0; background: rgba(0,212,255,0.02);
+  }
+  .ticker {
+    display: flex; gap: 60px;
+    animation: ticker 20s linear infinite;
+    white-space: nowrap; width: max-content;
+  }
+  .ticker-item {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px; color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+  .ticker-item span { color: var(--accent-cyan); }
+  .ticker-sep { color: var(--border-glow); }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div id="progress-bar" style="width:0%"></div>
+
+<canvas id="particle-canvas"></canvas>
+<div class="scanlines"></div>
+<div class="grid-bg"></div>
+
+<div class="main-wrap">
+
+  <!-- NAVBAR -->
+  <nav id="navbar">
+    <a href="#" class="nav-logo">
+      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='42' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='10' fill='%23050a10'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='Orbitron,sans-serif' font-size='18' font-weight='900' fill='url(%23g)'%3EDB%3C/text%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2300d4ff'/%3E%3Cstop offset='100%25' stop-color='%230066ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3C/svg%3E" alt="DarkByte">
+      <span class="nav-logo-text">DARKBYTE</span>
+    </a>
+    <div class="nav-links">
+      <a href="#about" class="nav-link">Hakkında</a>
+      <a href="#features" class="nav-link">Özellikler</a>
+      <a href="#channels" class="nav-link">Kanallar</a>
+      <a href="#rules" class="nav-link">Kurallar</a>
+      <a href="#roles" class="nav-link">Roller</a>
+      <a href="#join" class="nav-cta"><span>Katıl</span></a>
+    </div>
+  </nav>
+
+  <!-- TICKER -->
+  <div class="ticker-wrap" style="margin-top: 72px;">
+    <div class="ticker">
+      <div class="ticker-item">⚡ SUNUCU AKTİF <span>• ONLİNE</span></div>
+      <div class="ticker-item">🎮 HAFTALıK ETKİNLİKLER <span>• HER HAFTA</span></div>
+      <div class="ticker-item">🏆 GIVEAWAY <span>• HER AY</span></div>
+      <div class="ticker-item">🤖 BOT <span>• 7/24 AKTİF</span></div>
+      <div class="ticker-item">💎 NITRO BOOST <span>• AVANTAJLAR</span></div>
+      <div class="ticker-item">📢 DUYURULAR <span>• TAKİP ET</span></div>
+      <div class="ticker-item">⚡ SUNUCU AKTİF <span>• ONLİNE</span></div>
+      <div class="ticker-item">🎮 HAFTALıK ETKİNLİKLER <span>• HER HAFTA</span></div>
+      <div class="ticker-item">🏆 GIVEAWAY <span>• HER AY</span></div>
+      <div class="ticker-item">🤖 BOT <span>• 7/24 AKTİF</span></div>
+      <div class="ticker-item">💎 NITRO BOOST <span>• AVANTAJLAR</span></div>
+      <div class="ticker-item">📢 DUYURULAR <span>• TAKİP ET</span></div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-orb hero-orb-3"></div>
+
+    <div class="hero-badge">● SUNUCU AKTİF — DISCORD'DA BUL</div>
+
+    <h1 class="hero-title">
+      <span class="hero-title-dark glitch" data-text="DARK">DARK</span>
+      <span class="hero-title-byte">BYTE</span>
+    </h1>
+
+    <p class="hero-sub" id="hero-typewriter">Türkiye'nin Discord topluluğuna hoş geldin.</p>
+
+    <div class="hero-buttons">
+      <a href="#join" class="btn-primary">
+        <span>🚀</span> Sunucuya Katıl
+      </a>
+      <a href="#about" class="btn-secondary">
+        <span>→</span> Daha Fazla
+      </a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="stat-num">48</span>
+        <span class="stat-label">Toplam Kanal</span>
+      </div>
+      <div class="hero-stat">
+        <span class="stat-num">28+</span>
+        <span class="stat-label">Sunucu Rolü</span>
+      </div>
+      <div class="hero-stat">
+        <span class="stat-num">7/24</span>
+        <span class="stat-label">Aktif Destek</span>
+      </div>
+      <div class="hero-stat">
+        <span class="stat-num">∞</span>
+        <span class="stat-label">Eğlence</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <div class="divider"></div>
+  <section class="about-section" id="about">
+    <div class="about-inner">
+      <div class="about-visual reveal">
+        <div class="about-hex">
+          <div class="about-hex-ring about-hex-ring-1"></div>
+          <div class="about-hex-ring about-hex-ring-2"></div>
+          <div class="about-hex-ring about-hex-ring-3"></div>
+          <div class="about-hex-center">DB</div>
+          <div class="about-orbit about-orbit-1"></div>
+          <div class="about-orbit about-orbit-2"></div>
+        </div>
+      </div>
+      <div class="about-content">
+        <div class="section-tag reveal">// HAKKIMIZDA</div>
+        <h2 class="about-title reveal">
+          Sadece bir sunucu değil,<br>
+          <span>bir topluluk.</span>
+        </h2>
+        <p class="about-text reveal">DarkByte, teknoloji, oyun, müzik ve daha fazlasını seven insanları bir araya getiren bir Discord topluluğudur. Her seviyeden kullanıcıya hitap eden kanallarımız ve aktif moderasyon ekibimizle her zaman yanınızdayız.</p>
+        <p class="about-text reveal">Burada sadece sohbet etmekle kalmaz; etkinliklere katılır, yeni arkadaşlar edinir ve eğlenirsin.</p>
+        <ul class="about-list">
+          <li class="reveal reveal-delay-1">7/24 aktif moderasyon ekibi</li>
+          <li class="reveal reveal-delay-2">Haftalık etkinlikler ve turnuvalar</li>
+          <li class="reveal reveal-delay-3">Özel bot sistemi ve çekilişler</li>
+          <li class="reveal reveal-delay-4">28+ farklı sunucu rolü</li>
+          <li class="reveal reveal-delay-5">Aylık giveaway ve çekilişler</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <div class="divider"></div>
+  <section id="features">
+    <div class="section-header">
+      <div class="section-tag reveal">// ÖZELLİKLER</div>
+      <h2 class="section-title reveal">Neden DarkByte?</h2>
+      <p class="section-sub reveal">Diğer sunuculardan ayrılan özelliklerin tamamı burada.</p>
+      <div class="neon-line reveal"></div>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon cyan">🛡️</div>
+        <div class="feature-title">GELİŞMİŞ MODERASYON</div>
+        <div class="feature-text">Otomatik moderasyon botları ve deneyimli moderatörler sayesinde sunucu her zaman güvenli ve düzenli kalır. Spam, küfür ve toksik davranışlara sıfır tolerans.</div>
+      </div>
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feature-icon blue">🎮</div>
+        <div class="feature-title">OYUN ETKİNLİKLERİ</div>
+        <div class="feature-text">Haftalık turnuvalar, gece yarısı gaming seansları ve çok oyunculu etkinlikler. En iyi oyuncular özel rozet ve roller kazanır.</div>
+      </div>
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feature-icon purple">🤖</div>
+        <div class="feature-title">AKILLI BOT SİSTEMİ</div>
+        <div class="feature-text">Özel geliştirilen botlarımız müzik, ekonomi, çekilişler ve daha fazlasını yönetir. Her şey otomatik ve sorunsuz çalışır.</div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon red">🎉</div>
+        <div class="feature-title">GIVEAWAY & ÇEKİLİŞLER</div>
+        <div class="feature-text">Aylık büyük giveaway'ler, oyun kodları, Discord Nitro çekilişleri ve daha fazlası. Aktif üyeler her zaman avantajlıdır.</div>
+      </div>
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feature-icon green">🎵</div>
+        <div class="feature-title">MÜZİK KANALLARI</div>
+        <div class="feature-text">Yüksek kaliteli müzik botları ile beraber müzik dinle. DJ rolleri sayesinde seçtiğin şarkıları kuyruğa ekle ve toplulukla paylaş.</div>
+      </div>
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feature-icon orange">📣</div>
+        <div class="feature-title">DUYURU & ETKİNLİK</div>
+        <div class="feature-text">Sneak peak'ler, etkinlik duyuruları, çekilişler ve Nitro boost avantajları. Her şeyi kaçırmamak için bildirimlerini aç.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHANNELS PREVIEW -->
+  <div class="divider"></div>
+  <section id="channels">
+    <div class="section-header">
+      <div class="section-tag reveal">// KANALLAR</div>
+      <h2 class="section-title reveal">Sunucu Kanalları</h2>
+      <p class="section-sub reveal">Kategorize edilmiş kanallarla her konu için ayrı bir alan bulunur.</p>
+      <div class="neon-line reveal"></div>
+    </div>
+
+    <div class="channels-mock reveal">
+      <div class="channels-sidebar">
+        <div class="server-header-mock">
+          <div class="server-icon-mock">DB</div>
+          <div class="server-name-mock">DARKBYTE</div>
+        </div>
+
+        <div class="channel-cat">📢 Bilgilendirme</div>
+        <div class="channel-item active"><span class="channel-hash">#</span> 🔔 duyurular <div class="channel-dot-online"></div></div>
+        <div class="channel-item"><span class="channel-hash">#</span> 🔗 site · linkimiz</div>
+        <div class="channel-item"><span class="channel-hash">#</span> 🎪 etkinlik</div>
+        <div class="channel-item"><span class="channel-hash">#</span> 📋 yetkili · başvurusu</div>
+        <div class="channel-item"><span class="channel-hash">#</span> ⚙️ rol · bilgileri</div>
+        <div class="channel-item"><span class="channel-hash">#</span> 💎 nitro · boost</div>
+        <div class="channel-item"><span class="channel-hash">#</span> 🎁 çekiliş <div class="channel-dot-online"></div></div>
+        <div class="channel-item"><span class="channel-hash">#</span> 🎭 sneak-peak</div>
+
+        <div class="channel-cat">🌐 Genel</div>
+        <div class="channel-item"><span class="channel-hash">#</span> 💬 sohbet <div class="channel-dot-online"></div></div>
+        <div class="channel-item"><span class="channel-hash">#</span> 👾 owo · chat</div>
+        <div class="channel-item"><span class="channel-hash">#</span> 🤖 bot · komut</div>
+        <div class="channel-item"><span class="channel-hash">#</span> 🚀 booster · bot · komut</div>
+        <div class="channel-item"><span class="channel-hash">#</span> 📸 galeri · chat</div>
+        <div class="channel-item"><span class="channel-hash">#</span> 😂 meme · mizah</div>
+        <div class="channel-item"><span class="channel-hash">#</span> 🔊 tts · bot</div>
+      </div>
+
+      <div class="channels-main">
+        <div class="chat-header">
+          <span class="chat-header-hash">#</span>
+          <span class="chat-header-name">🔔 duyurular</span>
+          <span class="chat-header-desc">Sunucu duyuruları ve önemli bilgiler</span>
+        </div>
+
+        <div class="chat-messages">
+          <div class="chat-msg">
+            <div class="chat-avatar" style="background:linear-gradient(135deg,#00d4ff,#0066ff)">DB</div>
+            <div class="chat-msg-content">
+              <div class="chat-msg-header">
+                <span class="chat-username" style="color:#00d4ff">DarkByte Bot</span>
+                <span class="chat-role-badge" style="background:rgba(0,212,255,0.15);color:#00d4ff">BOT</span>
+                <span class="chat-time">Bugün 12:00</span>
+              </div>
+              <div class="chat-text">🎉 <strong>Yeni etkinlik başlıyor!</strong> Bu hafta Valorant turnuvası düzenliyoruz. Katılmak için <strong>#etkinlik-kayıt</strong> kanalına gidin. Ödüller çok büyük! 🏆</div>
+            </div>
+          </div>
+
+          <div class="chat-msg">
+            <div class="chat-avatar" style="background:linear-gradient(135deg,#7b2fff,#0066ff)">AD</div>
+            <div class="chat-msg-content">
+              <div class="chat-msg-header">
+                <span class="chat-username" style="color:#7b2fff">Admin</span>
+                <span class="chat-role-badge" style="background:rgba(123,47,255,0.15);color:#7b2fff">YÖNETİCİ</span>
+                <span class="chat-time">Bugün 11:45</span>
+              </div>
+              <div class="chat-text">🚀 DarkByte v2.0 güncellemesi yayında! Yeni kanallar, botlar ve çok daha fazlası eklendi. Detaylar için #güncelleme-notları kanalını kontrol edin.</div>
+            </div>
+          </div>
+
+          <div class="chat-msg">
+            <div class="chat-avatar" style="background:linear-gradient(135deg,#00ff88,#0066ff)">MO</div>
+            <div class="chat-msg-content">
+              <div class="chat-msg-header">
+                <span class="chat-username" style="color:#00ff88">Moderatör</span>
+                <span class="chat-role-badge" style="background:rgba(0,255,136,0.15);color:#00ff88">MODERATÖR</span>
+                <span class="chat-time">Bugün 11:30</span>
+              </div>
+              <div class="chat-text">📢 Aylık büyük giveaway başladı! Discord Nitro + Steam oyun paketi çekilişi için #giveaway kanalına bakın. Katılım bedava! 🎁</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-input-bar">
+          <div class="chat-input-mock">
+            <span>#duyurular kanalına mesaj gönder...</span>
+            <div class="typing-indicator">
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RULES -->
+  <div class="divider"></div>
+  <section id="rules">
+    <div class="section-header">
+      <div class="section-tag reveal">// KURALLAR</div>
+      <h2 class="section-title reveal">Sunucu Kuralları</h2>
+      <p class="section-sub reveal">Huzurlu bir ortam için herkesin uyması gereken temel kurallar.</p>
+      <div class="neon-line reveal"></div>
+    </div>
+
+    <div class="rules-inner">
+      <div class="rule-item reveal">
+        <div class="rule-num">01</div>
+        <div class="rule-content">
+          <div class="rule-title">GEREKSİZ TİCKET AÇMA</div>
+          <div class="rule-desc">Troll amaçlı açılan ticketlar veya gereksiz/boş işler için açılan ticketlar uyarı sebebidir. Destek sistemi yalnızca gerçek konular için kullanılmalıdır.</div>
+        </div>
+        <div class="rule-badge badge-warn">UYARI</div>
+      </div>
+      <div class="rule-item reveal reveal-delay-1">
+        <div class="rule-num">02</div>
+        <div class="rule-content">
+          <div class="rule-title">REKLAM YAPMA</div>
+          <div class="rule-desc">Herhangi bir Discord sunucusu, sosyal medya, ürün veya hizmet reklamı yapmak kesinlikle yasaktır. İzinsiz reklam yapan üyeler anında sunucudan atılır.</div>
+        </div>
+        <div class="rule-badge badge-ban">BAN</div>
+      </div>
+      <div class="rule-item reveal reveal-delay-2">
+        <div class="rule-num">03</div>
+        <div class="rule-content">
+          <div class="rule-title">KANALI AMACI DIŞINDA KULLANMA</div>
+          <div class="rule-desc">Her kanalın belirlenmiş bir amacı vardır. Kanalı amacı dışında kullanan üyeler sözlü olarak uyarılır. Tekrarında daha ağır yaptırım uygulanabilir.</div>
+        </div>
+        <div class="rule-badge badge-mute">SÖZLÜ UYARI</div>
+      </div>
+      <div class="rule-item reveal reveal-delay-1">
+        <div class="rule-num">04</div>
+        <div class="rule-content">
+          <div class="rule-title">18+ / AÇIK SAÇIK İÇERİK YASAK</div>
+          <div class="rule-desc">Gözükmese dahi müstehcen, 18+ veya açık saçık içerik paylaşmak tüm kanallarda kesinlikle yasaktır. Bu kural çiğnendiğinde tolerans gösterilmez.</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;margin-left:auto;">
+          <div class="rule-badge badge-mute">SÖZLÜ UYARI</div>
+          <div class="rule-badge badge-warn">UYARI</div>
+          <div class="rule-badge badge-ban">BAN</div>
+        </div>
+      </div>
+      <div class="rule-item reveal reveal-delay-2">
+        <div class="rule-num">05</div>
+        <div class="rule-content">
+          <div class="rule-title">MODERATÖRLERİ DİNLE</div>
+          <div class="rule-desc">Moderatörlerin kararlarına saygı gösterilmelidir. Karara itiraz için #destek kanalı kullanılabilir.</div>
+        </div>
+        <div class="rule-badge badge-warn">UYARI</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROLES -->
+  <div class="divider"></div>
+  <section id="roles">
+    <div class="section-header">
+      <div class="section-tag reveal">// ROLLER</div>
+      <h2 class="section-title reveal">Sunucu Rolleri</h2>
+      <p class="section-sub reveal">Aktif ol, seviye atla ve özel rollere eriş.</p>
+      <div class="neon-line reveal"></div>
+    </div>
+
+    <div class="roles-grid">
+      <div class="role-card reveal">
+        <div class="role-dot" style="background:#f1c40f;box-shadow:0 0 8px #f1c40f"></div>
+        <div class="role-info">
+          <div class="role-name">⭐ CEO</div>
+          <div class="role-perm">Tam yetki</div>
+        </div>
+      </div>
+      <div class="role-card reveal reveal-delay-1">
+        <div class="role-dot" style="background:#3498db;box-shadow:0 0 8px #3498db"></div>
+        <div class="role-info">
+          <div class="role-name">⚓ Kaptan</div>
+          <div class="role-perm">Üst yönetim</div>
+        </div>
+      </div>
+      <div class="role-card reveal reveal-delay-2">
+        <div class="role-dot" style="background:#95a5a6;box-shadow:0 0 8px #95a5a6"></div>
+        <div class="role-info">
+          <div class="role-name">🔧 Admin</div>
+          <div class="role-perm">Yönetim</div>
+        </div>
+      </div>
+      <div class="role-card reveal reveal-delay-3">
+        <div class="role-dot" style="background:#e74c3c;box-shadow:0 0 8px #e74c3c"></div>
+        <div class="role-info">
+          <div class="role-name">📊 Yönetim Lideri</div>
+          <div class="role-perm">Liderlik</div>
+        </div>
+      </div>
+      <div class="role-card reveal">
+        <div class="role-dot" style="background:#3498db;box-shadow:0 0 8px #3498db"></div>
+        <div class="role-info">
+          <div class="role-name">📝 Uzman Yönetim</div>
+          <div class="role-perm">Uzman kadro</div>
+        </div>
+      </div>
+      <div class="role-card reveal reveal-delay-1">
+        <div class="role-dot" style="background:#bdc3c7;box-shadow:0 0 8px #bdc3c7"></div>
+        <div class="role-info">
+          <div class="role-name">🗒️ Yönetici</div>
+          <div class="role-perm">Yönetici</div>
+        </div>
+      </div>
+      <div class="role-card reveal reveal-delay-2">
+        <div class="role-dot" style="background:#e67e22;box-shadow:0 0 8px #e67e22"></div>
+        <div class="role-info">
+          <div class="role-name">🏆 Üst Yönetim</div>
+          <div class="role-perm">Üst kadro</div>
+        </div>
+      </div>
+      <div class="role-card reveal reveal-delay-3">
+        <div class="role-dot" style="background:#3498db;box-shadow:0 0 8px #3498db"></div>
+        <div class="role-info">
+          <div class="role-name">💎 Kıdemli Yönetim</div>
+          <div class="role-perm">Kıdemli</div>
+        </div>
+      </div>
+      <div class="role-card reveal">
+        <div class="role-dot" style="background:#f39c12;box-shadow:0 0 8px #f39c12"></div>
+        <div class="role-info">
+          <div class="role-name">🧡 Yönetim Ekibi</div>
+          <div class="role-perm">Ekip üyesi</div>
+        </div>
+      </div>
+      <div class="role-card reveal reveal-delay-1">
+        <div class="role-dot" style="background:#bdc3c7;box-shadow:0 0 8px #bdc3c7"></div>
+        <div class="role-info">
+          <div class="role-name">📄 Alt Yönetim</div>
+          <div class="role-perm">Alt kadro</div>
+        </div>
+      </div>
+      <div class="role-card reveal reveal-delay-2">
+        <div class="role-dot" style="background:#e67e22;box-shadow:0 0 8px #e67e22"></div>
+        <div class="role-info">
+          <div class="role-name">🎖️ Bin Başı</div>
+          <div class="role-perm">Askeri rütbe</div>
+        </div>
+      </div>
+      <div class="role-card reveal reveal-delay-3">
+        <div class="role-dot" style="background:#f1c40f;box-shadow:0 0 8px #f1c40f"></div>
+        <div class="role-info">
+          <div class="role-name">🌟 Yüz Başı</div>
+          <div class="role-perm">Askeri rütbe</div>
+        </div>
+      </div>
+      <div class="role-card reveal">
+        <div class="role-dot" style="background:#9b59b6;box-shadow:0 0 8px #9b59b6"></div>
+        <div class="role-info">
+          <div class="role-name">🎯 Üst Teğmen</div>
+          <div class="role-perm">Üst rütbe</div>
+        </div>
+      </div>
+      <div class="role-card reveal reveal-delay-1">
+        <div class="role-dot" style="background:#e91e63;box-shadow:0 0 8px #e91e63"></div>
+        <div class="role-info">
+          <div class="role-name">📌 Teğmen</div>
+          <div class="role-perm">Rütbe</div>
+        </div>
+      </div>
+      <div class="role-card reveal reveal-delay-2">
+        <div class="role-dot" style="background:#f39c12;box-shadow:0 0 8px #f39c12"></div>
+        <div class="role-info">
+          <div class="role-name">🔔 Uzman Moderatör</div>
+          <div class="role-perm">Uzman mod</div>
+        </div>
+      </div>
+      <div class="role-card reveal reveal-delay-3">
+        <div class="role-dot" style="background:#1abc9c;box-shadow:0 0 8px #1abc9c"></div>
+        <div class="role-info">
+          <div class="role-name">🛡️ Moderatör</div>
+          <div class="role-perm">Moderasyon</div>
+        </div>
+      </div>
+      <div class="role-card reveal">
+        <div class="role-dot" style="background:#27ae60;box-shadow:0 0 8px #27ae60"></div>
+        <div class="role-info">
+          <div class="role-name">🌿 Uzman Rehber</div>
+          <div class="role-perm">Uzman rehber</div>
+        </div>
+      </div>
+      <div class="role-card reveal reveal-delay-1">
+        <div class="role-dot" style="background:#2ecc71;box-shadow:0 0 8px #2ecc71"></div>
+        <div class="role-info">
+          <div class="role-name">📖 Rehber</div>
+          <div class="role-perm">Yeni üye rehberi</div>
+        </div>
+      </div>
+      <div class="role-card reveal reveal-delay-2">
+        <div class="role-dot" style="background:#16a085;box-shadow:0 0 8px #16a085"></div>
+        <div class="role-info">
+          <div class="role-name">🔍 Deneme Moderatör</div>
+          <div class="role-perm">Aday mod</div>
+        </div>
+      </div>
+      <div class="role-card reveal reveal-delay-3">
+        <div class="role-dot" style="background:#8e44ad;box-shadow:0 0 8px #8e44ad"></div>
+        <div class="role-info">
+          <div class="role-name">🎮 Twitch Mod</div>
+          <div class="role-perm">Twitch yayın</div>
+        </div>
+      </div>
+      <div class="role-card reveal">
+        <div class="role-dot" style="background:#00d4ff;box-shadow:0 0 8px #00d4ff"></div>
+        <div class="role-info">
+          <div class="role-name">✨💎 Premium</div>
+          <div class="role-perm">Premium üye</div>
+        </div>
+      </div>
+      <div class="role-card reveal reveal-delay-1">
+        <div class="role-dot" style="background:#ff69b4;box-shadow:0 0 8px #ff69b4"></div>
+        <div class="role-info">
+          <div class="role-name">⚡ Sunucu Takviyecisi</div>
+          <div class="role-perm">Boost desteği</div>
+        </div>
+      </div>
+      <div class="role-card reveal reveal-delay-2">
+        <div class="role-dot" style="background:#9b59b6;box-shadow:0 0 8px #9b59b6"></div>
+        <div class="role-info">
+          <div class="role-name">🔥 Top Streaker</div>
+          <div class="role-perm">En aktif üye</div>
+        </div>
+      </div>
+      <div class="role-card reveal reveal-delay-3">
+        <div class="role-dot" style="background:#f1c40f;box-shadow:0 0 8px #f1c40f"></div>
+        <div class="role-info">
+          <div class="role-name">🌟 VIP</div>
+          <div class="role-perm">VIP üye</div>
+        </div>
+      </div>
+      <div class="role-card reveal">
+        <div class="role-dot" style="background:#27ae60;box-shadow:0 0 8px #27ae60"></div>
+        <div class="role-info">
+          <div class="role-name">💚 Destekçi+</div>
+          <div class="role-perm">Üst destekçi</div>
+        </div>
+      </div>
+      <div class="role-card reveal reveal-delay-1">
+        <div class="role-dot" style="background:#2ecc71;box-shadow:0 0 8px #2ecc71"></div>
+        <div class="role-info">
+          <div class="role-name">💚 Destekçi</div>
+          <div class="role-perm">Destekçi</div>
+        </div>
+      </div>
+      <div class="role-card reveal reveal-delay-2">
+        <div class="role-dot" style="background:#00ff88;box-shadow:0 0 8px #00ff88"></div>
+        <div class="role-info">
+          <div class="role-name">✅ Onaylı Üye</div>
+          <div class="role-perm">Doğrulanmış</div>
+        </div>
+      </div>
+      <div class="role-card reveal reveal-delay-3">
+        <div class="role-dot" style="background:#3498db;box-shadow:0 0 8px #3498db"></div>
+        <div class="role-info">
+          <div class="role-name">🌐 Topluluk</div>
+          <div class="role-perm">Temel üye</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOIN CTA -->
+  <div class="divider"></div>
+  <section class="join-section" id="join">
+    <div class="join-glow"></div>
+    <h2 class="join-title reveal">
+      <span class="line1">Topluluğa</span>
+      <span class="line2">Katılmaya Hazır mısın?</span>
+    </h2>
+    <p class="join-sub reveal">1,200+ üyemizle sen de DarkByte ailesinin bir parçası ol. Ücretsiz, hızlı ve eğlenceli.</p>
+    <div class="join-buttons reveal">
+      <a href="https://discord.gg/FWwuBUQJ" class="btn-discord" target="_blank" rel="noopener noreferrer">
+        <span class="discord-icon">⬡</span> Discord'a Katıl
+      </a>
+      <a href="#" class="btn-secondary">
+        <span>↗</span> Daha Fazla Bilgi
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23050a10'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='Orbitron,sans-serif' font-size='15' font-weight='900' fill='url(%23g)'%3EDB%3C/text%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2300d4ff'/%3E%3Cstop offset='100%25' stop-color='%230066ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3C/svg%3E" alt="DarkByte">
+          <span class="footer-logo-text">DARKBYTE</span>
+        </div>
+        <p class="footer-tagline">Türkiye'nin güçlü Discord topluluğu. Oyun, teknoloji, müzik ve daha fazlası için buradayız.</p>
+      </div>
+      <div>
+        <div class="footer-col-title">Navigasyon</div>
+        <ul class="footer-links">
+          <li><a href="#home">Ana Sayfa</a></li>
+          <li><a href="#about">Hakkında</a></li>
+          <li><a href="#features">Özellikler</a></li>
+          <li><a href="#channels">Kanallar</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Topluluk</div>
+        <ul class="footer-links">
+          <li><a href="#rules">Kurallar</a></li>
+          <li><a href="#roles">Roller</a></li>
+          <li><a href="#join">Katıl</a></li>
+          <li><a href="#">Destek</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Sosyal</div>
+        <ul class="footer-links">
+          <li><a href="#">Discord</a></li>
+          <li><a href="#">Twitter/X</a></li>
+          <li><a href="#">Instagram</a></li>
+          <li><a href="#">YouTube</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 DARKBYTE — TÜM HAKLAR SAKLIDIR</span>
+      <div class="footer-status">
+        <div class="status-dot"></div>
+        TÜM SİSTEMLER AKTİF
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+// ─── CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+document.querySelectorAll('a,button,.feature-card,.role-card,.rule-item').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '20px';
+    cursor.style.height = '20px';
+    ring.style.width = '56px';
+    ring.style.height = '56px';
+    ring.style.borderColor = 'rgba(0,212,255,1)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '12px';
+    cursor.style.height = '12px';
+    ring.style.width = '36px';
+    ring.style.height = '36px';
+    ring.style.borderColor = 'rgba(0,212,255,0.5)';
+  });
+});
+
+// ─── PROGRESS BAR
+const progressBar = document.getElementById('progress-bar');
+window.addEventListener('scroll', () => {
+  const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+  progressBar.style.width = pct + '%';
+});
+
+// ─── NAVBAR SCROLL
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ─── PARTICLE CANVAS
+const canvas = document.getElementById('particle-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.size = Math.random() * 1.5 + 0.3;
+    this.speedX = (Math.random() - 0.5) * 0.4;
+    this.speedY = (Math.random() - 0.5) * 0.4;
+    this.opacity = Math.random() * 0.6 + 0.1;
+    this.color = Math.random() > 0.7 ? '0,212,255' : Math.random() > 0.5 ? '0,102,255' : '123,47,255';
+    this.life = 0;
+    this.maxLife = Math.random() * 200 + 100;
+  }
+  update() {
+    this.x += this.speedX;
+    this.y += this.speedY;
+    this.life++;
+    if (this.life > this.maxLife || this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+      this.reset();
+    }
+  }
+  draw() {
+    const fade = Math.sin((this.life / this.maxLife) * Math.PI);
+    ctx.save();
+    ctx.globalAlpha = this.opacity * fade;
+    ctx.fillStyle = `rgb(${this.color})`;
+    ctx.shadowBlur = 6;
+    ctx.shadowColor = `rgba(${this.color},0.8)`;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+// Create particles
+for (let i = 0; i < 120; i++) particles.push(new Particle());
+
+// Draw connections
+function drawConnections() {
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 120) {
+        ctx.save();
+        ctx.globalAlpha = (1 - dist/120) * 0.08;
+        ctx.strokeStyle = '#00d4ff';
+        ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+}
+
+function animParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => { p.update(); p.draw(); });
+  drawConnections();
+  requestAnimationFrame(animParticles);
+}
+animParticles();
+
+// ─── SCROLL REVEAL
+const reveals = document.querySelectorAll('.reveal');
+const revealObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('revealed');
+    }
+  });
+}, { threshold: 0.15 });
+reveals.forEach(r => revealObs.observe(r));
+
+// ─── COUNT UP
+const counters = document.querySelectorAll('.count-up');
+const countObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const target = parseInt(e.target.dataset.target);
+      let current = 0;
+      const step = target / 60;
+      const timer = setInterval(() => {
+        current += step;
+        if (current >= target) {
+          e.target.textContent = target.toLocaleString();
+          clearInterval(timer);
+        } else {
+          e.target.textContent = Math.floor(current).toLocaleString();
+        }
+      }, 16);
+      countObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+counters.forEach(c => countObs.observe(c));
+
+// ─── TYPEWRITER
+const texts = [
+  "Türkiye'nin Discord topluluğuna hoş geldin.",
+  "Oyun, teknoloji, müzik ve daha fazlası burada.",
+  "Her an yeni etkinlikler, her an yeni arkadaşlar."
+];
+let tIdx = 0, cIdx = 0, isDeleting = false;
+const tw = document.getElementById('hero-typewriter');
+function typeWriter() {
+  const text = texts[tIdx];
+  if (isDeleting) {
+    tw.textContent = text.slice(0, cIdx--);
+    if (cIdx < 0) { isDeleting = false; tIdx = (tIdx + 1) % texts.length; setTimeout(typeWriter, 500); return; }
+    setTimeout(typeWriter, 30);
+  } else {
+    tw.textContent = text.slice(0, cIdx++);
+    if (cIdx > text.length) { isDeleting = true; setTimeout(typeWriter, 2500); return; }
+    setTimeout(typeWriter, 50);
+  }
+}
+setTimeout(typeWriter, 2000);
+
+// ─── SMOOTH SCROLL
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const id = a.getAttribute('href');
+    if (id === '#') return;
+    const el = document.querySelector(id);
+    if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
+});
+
+// ─── MOUSE PARALLAX on hero orbs
+document.addEventListener('mousemove', e => {
+  const x = (e.clientX / window.innerWidth - 0.5) * 30;
+  const y = (e.clientY / window.innerHeight - 0.5) * 30;
+  document.querySelectorAll('.hero-orb').forEach((orb, i) => {
+    const factor = (i + 1) * 0.4;
+    orb.style.transform = `translate(${x * factor}px, ${y * factor}px)`;
+  });
+});
+</script>
+
+</body>
+</html>
